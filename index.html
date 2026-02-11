@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Site para Barbearia</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  color: white;
+  min-height: 100vh;
+}
+
+/* VIDEO */
+.video-bg {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+/* OVERLAY */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: radial-gradient(circle, rgba(0,0,0,0.2) 40%, rgba(0,0,0,0.85) 100%);
+  z-index: -1;
+}
+
+/* CONTAINER */
+.container {
+  max-width: 420px;
+  width: 92%;
+  margin: 40px auto;
+  padding: 28px 20px;
+  background: rgba(0,0,0,0.6);
+  border-radius: 16px;
+  text-align: center;
+  box-shadow: 0 20px 40px rgba(0,0,0,.6);
+}
+
+.logo {
+  max-width: 200px;
+  margin-bottom: 20px;
+}
+
+h1 {
+  color: #cfa84a;
+  margin-bottom: 6px;
+}
+
+p {
+  color: #ccc;
+  margin-top: 0;
+}
+
+/* BOTÕES */
+.btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #cfa84a, #e0c16d);
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-top: 10px;
+}
+
+/* FORM */
+#form-agendamento {
+  margin-top: 20px;
+  opacity: 0;
+  transform: translateY(-10px);
+  pointer-events: none;
+  transition: all 0.35s ease;
+}
+
+#form-agendamento.mostrar {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* INPUTS */
+.input-icon {
+  position: relative;
+  margin-bottom: 12px;
+}
+
+.input-icon span {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 18px;
+  pointer-events: none;
+}
+
+.input-icon input,
+.input-icon select {
+  width: 100%;
+  padding: 14px 14px 14px 42px;
+  border-radius: 12px;
+  border: none;
+  font-size: 15px;
+  appearance: none;
+}
+
+/* MOBILE */
+@media (max-width: 480px) {
+  .container {
+    margin: 24px auto;
+    padding: 24px 16px;
+  }
+
+  h1 {
+    font-size: 22px;
+  }
+
+  .logo {
+    max-width: 170px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<video class="video-bg" autoplay muted loop playsinline>
+  <source src="./assets/video/video.mp4" type="video/mp4">
+</video>
+
+<div class="overlay"></div>
+
+<div class="container">
+
+  <img src="./assets/video/img/logo-removebg-preview.png" class="logo">
+
+  <h1>Site de Barbearia (Projeto Conceito)</h1>
+  <p>Projeto fictício criado para estudo, usando HTML, CSS e JavaScript.</p>
+
+  <button class="btn" id="btnToggle">Agendar pelo WhatsApp</button>
+
+  <form id="form-agendamento">
+
+    <div class="input-icon">
+      <span>👤</span>
+      <input type="text" id="nome" placeholder="Digite seu nome" required>
+    </div>
+
+    <div class="input-icon">
+      <span>📅</span>
+      <input
+        type="text"
+        id="data"
+        placeholder="Escolha a data"
+        onfocus="this.type='date'"
+        onblur="if(!this.value)this.type='text'"
+        required
+      >
+    </div>
+
+    <div class="input-icon">
+      <span>💈</span>
+      <select id="barbeiro" required>
+        <option value="">Escolha seu barbeiro</option>
+        <option>Barbeiro 1</option>
+        <option>Barbeiro 2</option>
+      </select>
+    </div>
+
+    <div class="input-icon">
+      <span>✂️</span>
+      <select id="servico" required>
+        <option value="">Escolha o serviço</option>
+        <option>Cabelo</option>
+        <option>Barba</option>
+        <option>Corte + Barba</option>
+        <option>Corte + Barba + Sobrancelha</option>
+        <option>Progressiva</option>
+      </select>
+    </div>
+
+    <button class="btn" type="submit">
+      Enviar no WhatsApp
+    </button>
+
+  </form>
+</div>
+
+<script>
+const btn = document.getElementById('btnToggle');
+const form = document.getElementById('form-agendamento');
+const inputData = document.getElementById('data');
+
+/* MOSTRAR FORM */
+btn.addEventListener('click', () => {
+  form.classList.toggle('mostrar');
+  btn.textContent = form.classList.contains('mostrar')
+    ? 'Fechar'
+    : 'Agendar pelo WhatsApp';
+
+  if (form.classList.contains('mostrar')) {
+    form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+});
+
+/* DATA */
+const hoje = new Date().toISOString().split('T')[0];
+inputData.min = hoje;
+
+/* DATAS BLOQUEADAS */
+const datasBloqueadas = [
+  '2026-01-01',
+  '2026-02-12'
+];
+
+inputData.addEventListener('change', () => {
+  const dataEscolhida = inputData.value;
+  const d = new Date(dataEscolhida + 'T00:00');
+
+  if (d.getDay() === 1) {
+    alert('Não atendemos às segundas-feiras.');
+    inputData.value = '';
+    return;
+  }
+
+  if (datasBloqueadas.includes(dataEscolhida)) {
+    alert('Não atendemos nesta data.');
+    inputData.value = '';
+  }
+});
+
+/* WHATSAPP */
+form.addEventListener('submit', e => {
+  e.preventDefault();
+
+  const nome = document.getElementById('nome').value;
+  const barbeiro = document.getElementById('barbeiro').value;
+  const servico = document.getElementById('servico').value;
+  const data = inputData.value.split('-').reverse().join('/');
+
+  const telefone = '5514920004553';
+
+  const msg = `Olá! Gostaria de agendar um horário.
+
+Nome: ${nome}
+Barbeiro: ${barbeiro}
+Serviço: ${servico}
+Data: ${data}`;
+
+  window.open(`https://wa.me/${telefone}?text=${encodeURIComponent(msg)}`, '_blank');
+});
+</script>
+
+</body>
+</html>
